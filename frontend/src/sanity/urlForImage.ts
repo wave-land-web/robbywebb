@@ -1,7 +1,7 @@
-import imageUrlBuilder from '@sanity/image-url'
-import { sanityClient } from 'sanity:client'
+import { createImageUrlBuilder } from '@sanity/image-url'
+import { sanityClient } from './client'
 
-export const imageBuilder = imageUrlBuilder(sanityClient)
+export const imageBuilder = createImageUrlBuilder(sanityClient)
 
 export function urlForImage(source: { _ref: string; _type: string }) {
   return imageBuilder.image(source)

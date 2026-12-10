@@ -1,8 +1,12 @@
 ---
+import { Picture } from 'astro:assets'
 import MainContent from '../components/ui/MainContent.astro'
 import PageHeader from '../components/text/PageHeader.astro'
 import Layout from '../layouts/Layout.astro'
 import { albumData } from '../sanity/albumData'
+
+// Albums shown at first, and added by each "Load More" click
+const ALBUMS_PER_PAGE = 16
 ---
 
 <Layout
@@ -11,8 +15,39 @@ import { albumData } from '../sanity/albumData'
 >
   <MainContent>
     <PageHeader text="Discography" />
-    <section id="discography" class="discography"></section>
-    <button class="load-more site-cta lsa no-repeat">Load More</button>
+    <section id="discography" class="discography">
+      {
+        albumData.map(({ cover, artist, title, slug }, index) => (
+          <article class="discography-album lsa no-repeat" hidden={index >= ALBUMS_PER_PAGE}>
+            <a href={`/discography/${slug}`}>
+              <figure>
+                <Picture
+                  src={cover.src}
+                  width={cover.size}
+                  height={cover.size}
+                  fit="cover"
+                  widths={cover.widths}
+                  sizes="(min-width: 1024px) 25vw, (min-width: 480px) 50vw, 100vw"
+                  formats={['avif', 'webp']}
+                  fallbackFormat="jpg"
+                  loading={index < 4 ? 'eager' : 'lazy'}
+                  title={`${artist.name} - ${title}`}
+                  alt={`${artist.name} - ${title} album cover`}
+                />
+                <figcaption>
+                  <h2 aria-label={`${artist.name} - ${title}`}>
+                    {artist.name} - {title}
+                  </h2>
+                </figcaption>
+              </figure>
+            </a>
+          </article>
+        ))
+      }
+    </section>
+    <button class="load-more site-cta lsa no-repeat" data-albums-per-page={ALBUMS_PER_PAGE}>
+      Load More
+    </button>
   </MainContent>
 </Layout>
 
@@ -81,81 +116,38 @@ import { albumData } from '../sanity/albumData'
   }
 </style>
 
-<script define:vars={{ albumData }}>
-  // Grab necessary DOM elements
-  const discography = document.querySelector('.discography')
-  const loadMoreButton = document.querySelector('.load-more')
+<script>
+  // Every album is already in the page; all but the first batch are hidden.
+  // "Load More" reveals the next batch, and lazy loading fetches their covers then.
+  const loadMoreButton = document.querySelector<HTMLButtonElement>('.load-more')!
   const discographyNavLinks = document.querySelectorAll('a[href^="/discography"]')
+  const albumsPerPage = Number(loadMoreButton.dataset.albumsPerPage)
 
-  // Set pagination data
-  const albumLimit = albumData.length
-  const albumIncrease = 16
-  const pageCount = Math.ceil(albumLimit / albumIncrease)
-  let currentPage = 1
+  const getHiddenAlbums = () =>
+    document.querySelectorAll<HTMLElement>('.discography-album[hidden]')
 
   /**
-   * Create album with image, artist, record, and slug
-   * @param {Object} album
-   * @returns {String} Album HTML template string
+   * Disable the load more button when all albums are displayed
    */
-  function createAlbum(album) {
-    const { image, artist, title, slug } = album
-
-    return /* HTML */ `
-      <article class="discography-album lsa no-repeat">
-        <a href="/discography/${slug}">
-          <figure>
-            <img
-              src="${image}"
-              width="632"
-              height="632"
-              title="${artist.name} - ${title}"
-              alt="${artist.name} - ${title} album cover"
-            />
-            <figcaption>
-              <h2 aria-label="${artist.name} - ${title}">${artist.name} - ${title}</h2>
-            </figcaption>
-          </figure>
-        </a>
-      </article>
-    `
-  }
-
-  /**
-   * Load and append albums to the DOM based on the current page
-   * @param {Number} page
-   */
-  function loadAlbums(page) {
-    const start = (page - 1) * albumIncrease
-    const end = start + albumIncrease
-    const albums = albumData.slice(start, end)
-
-    albums.forEach((album) => (discography.innerHTML += createAlbum(album)))
-  }
-
-  /**
-   * Increase the number of albums displayed
-   */
-  function increaseAlbums() {
-    // Load more albums if there are more to display
-    if (currentPage < pageCount) {
-      currentPage++
-      loadAlbums(currentPage)
-    }
-
-    // Disable load more button when all albums are displayed
-    if (currentPage >= pageCount) {
+  function updateLoadMoreButton() {
+    if (getHiddenAlbums().length === 0) {
       loadMoreButton.disabled = true
       loadMoreButton.classList.add('disabled')
-      return
     }
   }
 
-  // Load initial albums
-  loadAlbums(currentPage)
+  /**
+   * Reveal the next batch of albums
+   */
+  function showMoreAlbums() {
+    Array.from(getHiddenAlbums())
+      .slice(0, albumsPerPage)
+      .forEach((album) => (album.hidden = false))
 
-  // Load more albums
-  loadMoreButton.addEventListener('click', increaseAlbums)
+    updateLoadMoreButton()
+  }
+
+  loadMoreButton.addEventListener('click', showMoreAlbums)
 
   // [Edge Case] If user clicks on a discography link while on the discography page, reload the page
   discographyNavLinks.forEach((link) => link.addEventListener('click', () => location.reload()))

@@ -202,7 +202,10 @@ import Layout from '../layouts/Layout.astro'
 
     /* Checkbox + Radio */
 
-    &:has(input[type='checkbox']:checked) p,
+    &:has(input[type='checkbox']:checked) p {
+      transition: all var(--transition-normal);
+    }
+
     &:has(input[type='radio']:checked) p {
       transition: all var(--transition-normal);
     }
@@ -212,22 +215,25 @@ import Layout from '../layouts/Layout.astro'
       display: flex;
       align-items: center;
       gap: 0.5rem;
+    }
 
-      input {
-        width: clamp(var(--size-xxs), 2vw, var(--size-xs));
-        height: clamp(var(--size-xxs), 2vw, var(--size-xs));
-        appearance: none;
-        border: 1px solid var(--color-white);
-        border-radius: var(--border-radius);
+    & .checkbox :global(input),
+    & .radio div :global(input) {
+      width: clamp(var(--size-xxs), 2vw, var(--size-xs));
+      height: clamp(var(--size-xxs), 2vw, var(--size-xs));
+      appearance: none;
+      border: 1px solid var(--color-white);
+      border-radius: var(--border-radius);
+    }
 
-        &:checked {
-          background-color: var(--color-pink);
-        }
+    & .checkbox :global(input:checked),
+    & .radio div :global(input:checked) {
+      background-color: var(--color-pink);
+    }
 
-        &:checked + label {
-          color: var(--color-white);
-        }
-      }
+    & .checkbox :global(input:checked + label),
+    & .radio div :global(input:checked + label) {
+      color: var(--color-white);
     }
 
     & .checkbox input,
@@ -270,35 +276,35 @@ import Layout from '../layouts/Layout.astro'
       left: 0;
     }
 
-    .share-links-input {
+    :global(.share-links-input) {
       position: relative;
       display: flex;
       flex-direction: row;
       gap: calc(var(--spacing-base));
 
-      & input {
+      & :global(input) {
         flex: 1;
 
-        &:not(:placeholder-shown) + label {
+        &:not(:placeholder-shown) + :global(label) {
           color: var(--color-white);
         }
       }
 
-      & label {
+      & :global(label) {
         top: 30%;
         color: var(--color-grey);
       }
 
-      & .site-cta {
+      & :global(.site-cta) {
         display: flex;
         align-items: center;
         gap: 0.5rem;
 
-        &:hover [data-icon='plus'] {
+        &:hover :global([data-icon='plus']) {
           stroke: var(--color-black);
         }
 
-        [data-icon='plus'] {
+        :global([data-icon='plus']) {
           width: 1rem;
           height: 1rem;
           stroke: var(--color-white);
@@ -310,14 +316,14 @@ import Layout from '../layouts/Layout.astro'
       }
     }
 
-    .link-container {
+    :global(.link-container) {
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
       padding: 0.5rem;
       font-size: var(--size-xxs);
 
-      & .link {
+      & :global(.link) {
         display: flex;
         align-items: center;
         gap: 0.5rem;
@@ -325,13 +331,13 @@ import Layout from '../layouts/Layout.astro'
         background-color: var(--color-pink);
         border-radius: var(--border-radius);
 
-        & span {
+        & :global(span) {
           text-transform: uppercase;
           letter-spacing: 0.05rem;
           color: var(--color-black);
         }
 
-        & svg {
+        & :global(svg) {
           width: 1rem;
           height: 1rem;
           padding: 0.1rem;
@@ -350,7 +356,14 @@ import Layout from '../layouts/Layout.astro'
       }
     }
 
-    .error,
+    & :global(.error) {
+      display: none;
+    }
+
+    & :global(.error.active) {
+      display: block;
+    }
+
     &.relevant-links {
       display: none;
 
