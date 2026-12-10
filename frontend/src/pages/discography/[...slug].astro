@@ -5,25 +5,14 @@ import MainContent from '../../components/ui/MainContent.astro'
 import Layout from '../../layouts/Layout.astro'
 import { albumData } from '../../sanity/albumData'
 
-export async function getStaticPaths() {
-  const paths = albumData.map((album) => {
-    return {
-      params: {
-        slug: album.slug,
-      },
-    }
-  })
-
-  return paths
+export function getStaticPaths() {
+  return albumData.map((album) => ({
+    params: { slug: album.slug },
+    props: { album },
+  }))
 }
 
-const { slug } = Astro.params
-
-// Find album by slug
-const album = albumData.find((album) => album.slug === slug)
-
-// Destructure album data
-const { title, image, artist, type, credits, label, musicLinks } = album || {}
+const { title, cover, artist, type, credits, label, musicLinks } = Astro.props.album
 ---
 
 <Layout
@@ -34,10 +23,14 @@ const { title, image, artist, type, credits, label, musicLinks } = album || {}
     <PageHeader text={`${title}`} />
     <div class="album lsa no-repeat">
       <Picture
-        src={image!}
-        width={1000}
-        height={1000}
+        src={cover.src}
+        width={cover.size}
+        height={cover.size}
+        fit="cover"
+        widths={cover.widths}
+        sizes="(min-width: 1200px) 550px, (min-width: 700px) 50vw, 100vw"
         formats={['avif', 'webp']}
+        fallbackFormat="jpg"
         title={`${artist.name}: ${title}`}
         loading="eager"
         alt={`${artist.name}: ${title}`}

@@ -48,21 +48,21 @@ const { alignment } = Astro.props
     }
 
     @media (min-width: 1024px) {
-      ul {
+      :global(ul) {
         padding: 0 var(--spacing-base);
         list-style: '✔';
       }
 
-      li {
+      :global(li) {
         padding-inline-start: var(--spacing-base);
       }
     }
 
-    p {
+    :global(p) {
       margin-bottom: 0rem;
     }
 
-    li {
+    :global(li) {
       margin-bottom: var(--spacing-base);
     }
   }
