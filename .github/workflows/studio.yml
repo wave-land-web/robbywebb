@@ -1,5 +1,6 @@
 # Netlify only builds the frontend, so this is the pass/fail check for
-# pull requests that touch the Studio.
+# Studio changes. It does not deploy: the hosted Studio is updated by running
+# `npm run deploy` in the studio folder.
 name: Studio
 
 on:
@@ -7,6 +8,12 @@ on:
     paths:
       - 'studio/**'
       - '.github/workflows/studio.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'studio/**'
+      - '.github/workflows/studio.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -19,6 +26,7 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: studio
