@@ -1,0 +1,16 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "sanity-token"
+description = "Sanity API token"
+regex = '''\b(sk[A-Za-z0-9]{100,})\b'''
+keywords = ["sk"]
+
+[[rules]]
+id = "env-file"
+description = "An .env file. Secrets belong in Netlify."
+path = '''(^|/)\.env(\.[^/]+)?$'''
+
+[[rules.allowlists]]
+paths = ['''\.env\.example$''']
