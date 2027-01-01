@@ -11,10 +11,10 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/sitemap": "^3.7.8",
     "@sanity/client": "^8.18.0",
     "@sanity/image-url": "^2.2.0",
-    "astro": "^7.5.0",
+    "astro": "^7.5.4",
     "astro-icon": "^1.2.0",
     "lightningcss": "^1.33.0",
     "normalize.css": "^8.0.1",
